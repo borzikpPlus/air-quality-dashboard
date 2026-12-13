@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Чим дихає Одеса — дашборд PM2.5</title>
+<meta name="description" content="Дашборд якості повітря в Одесі: дрібний пил PM2.5 за даними громадських датчиків 2019–2025, порівняння з нормами ВООЗ.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <p class="eyebrow">Одеса · PM2.5 · 2019–2025</p>
+    <h1>Чим дихає Одеса</h1>
+    <p class="lead">Скільки днів на рік повітря в Одесі брудніше за норму ВООЗ і коли це буває найчастіше. Дані громадських датчиків SaveEcoBot, очищені й усереднені за добу.</p>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="panel filters" aria-label="Вибір року">
+    <span class="filters-label" id="year-label">Рік</span>
+    <div class="chips" id="years" role="radiogroup" aria-labelledby="year-label"></div>
+  </section>
+  <p class="note" id="year-note" hidden></p>
+
+  <section class="tiles" aria-label="Головні показники">
+    <article class="tile">
+      <h2 class="tile-title">Середній PM2.5</h2>
+      <p class="tile-value"><span id="t-mean">—</span> <small>мкг/м³</small></p>
+      <p class="tile-sub" id="t-mean-sub"></p>
+    </article>
+    <article class="tile">
+      <h2 class="tile-title">Днів понад 15 мкг/м³</h2>
+      <p class="tile-value"><span id="t-above">—</span></p>
+      <p class="tile-sub" id="t-above-sub"></p>
+    </article>
+    <article class="tile">
+      <h2 class="tile-title">Найбрудніша доба</h2>
+      <p class="tile-value"><span id="t-max">—</span> <small>мкг/м³</small></p>
+      <p class="tile-sub" id="t-max-sub"></p>
+    </article>
+    <article class="tile">
+      <h2 class="tile-title">Діб із даними</h2>
+      <p class="tile-value"><span id="t-days">—</span></p>
+      <p class="tile-sub" id="t-days-sub"></p>
+    </article>
+  </section>
+
+  <section class="panel">
+    <h2 id="daily-title">Щодня протягом року</h2>
+    <p class="hint">Середньодобовий PM2.5. Червона пунктирна лінія — добова норма ВООЗ (15 мкг/м³). Наведіть або торкніться графіка, щоб побачити дату.</p>
+    <div class="chart" id="daily-chart"></div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head">
+      <h2>За місяцями</h2>
+      <div class="seg" role="radiogroup" aria-label="Показник">
+        <button type="button" class="seg-btn is-on" data-mode="mean" role="radio" aria-checked="true">Середнє</button>
+        <button type="button" class="seg-btn" data-mode="share" role="radio" aria-checked="false">% днів &gt; 15</button>
+      </div>
+    </div>
+    <p class="hint" id="month-hint"></p>
+    <div class="chart" id="month-chart"></div>
+    <button type="button" class="link-btn" id="toggle-table" aria-expanded="false">Показати таблицею</button>
+    <div id="month-table" class="table-wrap" hidden></div>
+  </section>
+
+  <section class="panel">
+    <h2>Перевірити дату</h2>
+    <p class="hint">Дізнайтеся, яким було повітря в конкретний день (дані з 05.04.2019 по 31.12.2025).</p>
+    <form id="date-form" class="date-form" novalidate>
+      <label for="date-input" class="sr-only">Дата</label>
+      <input type="date" id="date-input" min="2019-04-05" max="2025-12-31">
+      <button type="submit" class="btn">Показати</button>
+    </form>
+    <div id="date-result" class="result" aria-live="polite"></div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head">
+      <h2>Україна на тлі сусідів</h2>
+      <label class="select-label">Порівняти з
+        <select id="country-select"></select>
+      </label>
+    </div>
+    <p class="hint">Річне середнє PM2.5, зважене за населенням (супутникова оцінка, 1998–2024). Пунктир — річна норма ВООЗ 5 мкг/м³.</p>
+    <div class="chart" id="country-chart"></div>
+  </section>
+
+  <section class="panel">
+    <h2>Чому цифри різняться</h2>
+    <p class="hint">Три незалежні джерела дають різний рівень. Датчики міряють там, де їх поставили; модель CAMS рахує середнє для клітинки ~11 км; OWID — середнє по всій країні.</p>
+    <div class="table-wrap">
+      <table class="tbl" id="compare-table"></table>
+    </div>
+    <p class="caveat">У 2021→2023 датчики показують падіння майже вдвічі, а модель — лише на кілька відсотків. Частина «покращення» може бути наслідком того, що змінився склад працюючих датчиків. Тренд за датчиками варто читати обережно.</p>
+  </section>
+
+  <section class="panel">
+    <h2>Як читати категорії</h2>
+    <ul class="legend-list" id="legend-list"></ul>
+    <p class="caveat">Категорії — пороги Європейського індексу якості повітря (перегляд 2024 р.) для PM2.5, застосовані до середньодобових значень. Це навчальний прототип, а не медичний сервіс. Актуальний стан повітря дивіться на SaveEcoBot або ЕкоЗагроза.</p>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <h2>Джерела даних</h2>
+    <ul>
+      <li>Щогодинні концентрації PM2.5 у населених пунктах України — ГО «SaveDnipro» (SaveEcoBot), <a href="https://data.gov.ua/dataset/402d427f-f024-465a-97a9-5ed29f510015" rel="noopener">data.gov.ua</a>, CC BY. Завантажено 13.12.2026.</li>
+      <li>Outdoor air pollution exposure (population-weighted PM2.5) — SatPM, ACAG Washington University in St. Louis (2026), обробка <a href="https://ourworldindata.org/grapher/pm25-air-pollution" rel="noopener">Our World in Data</a>.</li>
+      <li>Модельні дані: CAMS European air quality forecasts, ENSEMBLE data, Copernicus Atmosphere Monitoring Service, отримані через <a href="https://open-meteo.com/en/docs/air-quality-api" rel="noopener">Open-Meteo Air Quality API</a>.</li>
+      <li>Норми: <a href="https://www.who.int/news-room/feature-stories/detail/what-are-the-who-air-quality-guidelines" rel="noopener">WHO Air quality guidelines 2021</a>.</li>
+    </ul>
+    <p><a class="btn btn-ghost" href="data/odesa_pm25_daily_clean.csv" download>Завантажити чистий CSV (Одеса)</a> <a class="btn btn-ghost" href="data/pm25_countries_clean.csv" download>CSV країн</a></p>
+    <p class="small">Навчальний проєкт, 2026. Дані не призначені для медичних рішень.</p>
+  </div>
+</footer>
+
+<div id="tooltip" class="tooltip" role="status" hidden></div>
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
